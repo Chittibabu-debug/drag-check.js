@@ -1,16 +1,21 @@
+// Connect to Storyline's Player Object
+const player = typeof GetPlayer === "function" ? GetPlayer() : null;
+const getVar = (name) => player ? player.getVar(name) : null;
+const setVar = (name, value) => player ? player.setVar(name, value) : null;
+
 const getRects = (prefix, count) => Array.from({ length: count }, (_, i) => 
   document.querySelector(`[data-acc-text="${prefix}${i + 1}"]`)?.getBoundingClientRect()
 ).filter(Boolean);
 
 function checkDropAreas() {
-  // Fetching it inside ensures it always gets the current slide's count
+  if (!player) return; // Halt if not running inside Storyline environment
+
   const ddc = Number(getVar("DDC")) || 0; 
   if (ddc === 0) return;
 
   const drops = getRects("DropZone", ddc);
   const drags = getRects("DragItem", ddc);
   
-  // Dynamic validation based on your SL variable count
   if (drops.length < ddc) return; 
 
   const isComplete = drops.every(r1 => drags.some(r2 => 
